@@ -1,1 +1,0 @@
-comando flutter para meu celular flutter run -d 0066705608
