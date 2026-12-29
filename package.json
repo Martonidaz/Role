@@ -1,7 +1,7 @@
 {
-  "name": "roleapp-cloud",
+  "name": "role",
   "version": "0.3.0",
-  "description": "",
+  "description": "API que recomenda locais próximos, com prioridade para acessibilidade",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
