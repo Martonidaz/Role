@@ -6,7 +6,7 @@ const PORT = 3000;
 app.use(express.json());
 
 // --- SUA CHAVE DO GOOGLE ---
-const GOOGLE_API_KEY = 'REMOVIDO_CHAVE_GOOGLE'; 
+const GOOGLE_API_KEY = ''; 
 // --------------------------
 
 const visitas = [];
