@@ -2,11 +2,16 @@
 require('dotenv').config();
 const { Pool } = require('pg');
 
+// Sem a variável, o servidor para aqui com uma mensagem clara
+if (!process.env.DATABASE_URL) {
+    throw new Error('Defina DATABASE_URL no .env (veja o .env.example)');
+}
+
 // Configuração da conexão
 const pool = new Pool({
     connectionString: process.env.DATABASE_URL,
     ssl: {
-        rejectUnauthorized: false // Obrigatório para Neon/Render
+        rejectUnauthorized: true // Confere o certificado do banco (o do Neon é válido)
     },
     // Configurações de estabilidade
     max: 10, // Máximo de conexões simultâneas

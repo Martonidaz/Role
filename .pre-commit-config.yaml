@@ -1,0 +1,7 @@
+# pip install pre-commit && pre-commit install
+# Barra o commit se houver uma chave ou senha nele
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.24.3
+    hooks:
+      - id: gitleaks

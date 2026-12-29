@@ -3,6 +3,10 @@ const pool = require('../config/db');
 const { getDistanciaEmMetros } = require('../utils/geo');
 // Carrega a chave do .env
 const GOOGLE_API_KEY = process.env.GOOGLE_API_KEY || '';
+// Chave do mapa: o navegador precisa recebê-la, então ela é pública por natureza.
+// Por isso é outra chave, restrita por domínio e só à Maps JavaScript API.
+const GOOGLE_MAPS_BROWSER_KEY = process.env.GOOGLE_MAPS_BROWSER_KEY || '';
+const FOTO_REF = /^places\/[\w-]+\/photos\/[\w-]+$/;
 
 // --- ADMIN & CONFIG ---
 exports.getStats = async (req, res) => {
@@ -27,9 +31,8 @@ exports.getConfig = async (req, res) => {
         const config = {};
         result.rows.forEach(r => config[r.chave] = r.valor);
         
-        // Rota segura para enviar a chave APENAS para o mapa do frontend
-        // O frontend deve usar isso para carregar o script do Maps
-        config.googleMapsKey = GOOGLE_API_KEY; 
+        // Só a chave do navegador sai daqui; a do servidor nunca é enviada
+        config.googleMapsKey = GOOGLE_MAPS_BROWSER_KEY;
         
         res.json(config);
     } catch (e) { res.json({}); }
@@ -110,6 +113,8 @@ exports.meusFavoritos = async (req, res) => {
 exports.getFotoProxy = async (req, res) => {
     const { ref } = req.query;
     if (!ref || !GOOGLE_API_KEY) return res.status(404).send("Sem imagem ou chave");
+    // A chave vai junto nesta chamada: só aceita o formato de foto do Google
+    if (!FOTO_REF.test(ref)) return res.status(400).send("Referência inválida");
 
     try {
         const googleUrl = `https://places.googleapis.com/v1/${ref}/media?key=${GOOGLE_API_KEY}&maxHeightPx=400&maxWidthPx=400`;
@@ -217,7 +222,8 @@ exports.getRecomendacoes = async (req, res) => {
         locais.sort((a, b) => b.pontuacao - a.pontuacao);
         res.json(locais);
     } catch (error) { 
-        console.error(error); // Bom para debug
+        // O erro inteiro do axios traz os cabeçalhos, e com eles a chave: registra só o resumo
+        console.error("Erro nas recomendações:", error.response?.status, error.message);
         res.status(500).json([]); 
     }
 };

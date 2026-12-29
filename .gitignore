@@ -1,0 +1,11 @@
+# segredos e dados
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.sqlite
+chave_api*
+# dependências
+node_modules/
+npm-debug.log*
